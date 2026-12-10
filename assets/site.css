@@ -72,7 +72,7 @@ header.site{position:static;border:0;background:#fff}.bar{padding:18px 20px}
 nav.main a{font-size:14px;text-transform:uppercase;letter-spacing:.02em;color:#555;border:0}nav.main a:hover,nav.main a[aria-current]{color:#000;border:0}
 .actions{flex-direction:column;gap:2px;font-size:13px}.actions a{color:#333;text-decoration:none}
 .hero3{background-size:cover;background-position:center;min-height:430px;display:grid;place-items:center;padding:40px 20px}
-.welcome{background:#fff;padding:40px 70px 46px;text-align:center}.welcome h1{font-size:clamp(30px,5vw,50px);margin:0 0 22px;color:#222}
+.welcome{background:rgba(255,255,255,.35);padding:40px 70px 46px;text-align:center}.welcome h1{font-size:clamp(30px,5vw,50px);margin:0 0 22px;color:#111;font-weight:300}.welcome .logo{border-color:#222;color:#111}.welcome .logo b,.welcome .logo span{color:#111}
 .about{padding:60px 0}.about.alt{background:#f6f7f7}.wrap.narrow{max-width:780px}.about h2{text-align:center;font-size:clamp(26px,3.5vw,34px);margin:0 0 26px;color:#000}
 .about p{font-weight:400;font-size:15px;line-height:1.8}.about .c,.c{text-align:center}.ethos{text-align:center;font-size:15px;margin:36px 0 18px}
 .gbtn{display:inline-block;background:#aab7ba;color:#fff;padding:10px 20px;text-decoration:none;letter-spacing:.06em;font-size:14px;margin:18px 0}.gbtn:hover{background:#8d9ca0}
