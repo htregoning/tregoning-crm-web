@@ -10,7 +10,7 @@ import { COMPANY as C, SERVICES, PAGES } from './content.mjs';
 import { readFileSync } from 'node:fs';
 const PROJECT_ALTS = JSON.parse(readFileSync(new URL('./project-alts.json', import.meta.url)));
 const ALTS2 = JSON.parse(readFileSync(new URL('./project-alts2.json', import.meta.url)));
-const HERO = { handyman: 'handyman', painting: 'painting', 'home-improvement': 'bathrooms', 'interior-decoration': 'carpentry', 'annual-maintenance-contracts': 'aircon', 'moving-in-services': 'bathroom-project', services: 'handyman' };
+const HERO = { handyman: 'handyman', painting: 'painting', 'home-improvement': 'bathrooms', 'interior-decoration': 'carpentry', 'annual-maintenance-contracts': 'kitchen-2', 'moving-in-services': 'bathroom-project', services: 'handyman' };
 const TRADES = [['Plumbing','plumbing'],['Electrical','electrical'],['Carpentry','carpentry'],['Air conditioning','aircon'],['Tiling','tiling'],['Masonry','masonry'],['Painting','painting'],['Bathrooms','bathrooms']];
 
 const OUT = path.resolve('dist');
@@ -32,6 +32,7 @@ function shell({ depth, path: p, title, description, body, jsonld, noindex }) {
 <link rel="canonical" href="${SITE_URL}/${p}">${noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE_URL}/${p}">
 <link rel="icon" href="${r}assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${r}assets/site.css">${jsonld ? `\n<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -95,13 +96,18 @@ ${tbl(['Service', 'Essential', 'Plus', 'Premium'], [['Preventative maintenance v
 const projects = () => shell({ depth: 1, path: 'projects/', title: 'Our projects', description: 'Recent outdoor, terrace, decking, painting and renovation projects completed by Tregoning Maintenance across Dubai.',
   body: `<div class="page-head"><div class="wrap"><h1>Our projects</h1><p class="lead">A selection of recent work: terraces, decking, gazebos, gates, painting and tiling across Dubai villas and apartments.</p></div></div><section class="block"><div class="wrap">${[['Terraces, decking and outdoor', 'project', PROJECT_ALTS], ['Exterior painting', 'exterior', ALTS2.exterior], ['Tiling', 'tiling-work', ALTS2.tiling], ['Kitchens', 'kitchen', ALTS2.kitchen], ['Interiors, painting and lighting', 'interior', ALTS2.interior]].map(([h, pre, al]) => `<h2 class="sp">${h}</h2><div class="gal big">${al.map((a, i) => `<figure><img src="../assets/img/${pre}-${i + 1}.jpg" alt="${esc(a)}" loading="lazy"></figure>`).join('')}</div>`).join('')}<p class="note">More on <a href="${C.instagram}">Instagram</a>.</p><div class="cta"><a class="btn" href="../contact/">Get a free quote</a></div></div></section>` });
 
+const SVC_IMG = { handyman: 'handyman', painting: 'exterior-8', 'home-improvement': 'tiling-work-2', 'interior-decoration': 'interior-7', 'annual-maintenance-contracts': 'kitchen-2', 'moving-in-services': 'interior-2' };
 function home() {
-  const cards = SERVICES.map((s) => `<div class="card"><h3>${esc(s.name)}</h3><p>${esc(s.short)}</p><a class="more" href="${s.slug}/">Learn more &rarr;</a></div>`).join('');
+  const cards = SERVICES.map((s) => `<a class="scard" href="${s.slug}/"><img src="assets/img/${SVC_IMG[s.slug]}.jpg" alt="" loading="lazy"><div><h3>${esc(s.name)}</h3><p>${esc(s.short)}</p><span>Learn more &rarr;</span></div></a>`).join('');
+  const strip = ['exterior-8', 'project-2', 'kitchen-3', 'tiling-work-8', 'project-9', 'interior-7'].map((f) => `<img src="assets/img/${f}.jpg" alt="" loading="lazy">`).join('');
   return shell({ depth: 0, path: '', title: 'Tregoning Maintenance | Property maintenance in Dubai', description: 'Reliable property maintenance, repairs, painting and renovation for homes and offices across Dubai. Annual maintenance contracts available.',
-    body: `<section class="hero"><div class="wrap"><h1>Property maintenance you can rely on, across Dubai</h1><p class="lead">From a dripping tap to a full renovation, our trained team looks after your home or office, with clear quotes and work done properly.</p><div class="cta"><a class="btn" href="contact/">Get a free quote</a><a class="btn wa" href="${WA}">WhatsApp us</a><a class="btn ghost" href="tel:${C.phoneIntl}">Call ${C.phone}</a></div></div></section>
-<section class="block"><div class="wrap"><h2>What we do</h2><div class="grid">${cards}</div></div></section>
-<section class="block alt"><div class="wrap cols"><div class="prose"><h2>About us</h2><p>Tregoning Maintenance is a Dubai maintenance and renovation company run by ${esc(C.legal)}. We combine in-house tradespeople, clear communication and a proper process, so you always know what is happening with your job.</p><p><a href="services/">See all our services &rarr;</a></p></div>
-<div><h2>Register for offers</h2><p>Join our list for seasonal offers and maintenance reminders.</p>${form('offers')}</div></div></section>`,
+    body: `<section class="hero2" style="background-image:linear-gradient(90deg,rgba(20,26,33,.82),rgba(20,26,33,.35)),url('assets/img/exterior-8.jpg')"><div class="wrap"><p class="eyebrow">Dubai property maintenance and renovation</p><h1>Looked after properly, from the first call to the final coat.</h1><p class="lead">Repairs, painting, tiling, joinery and full renovations for villas, apartments and offices. One trusted team, clear quotes, and work you can see.</p><div class="cta"><a class="btn light" href="contact/">Get a free quote</a><a class="btn wa" href="${WA}">WhatsApp us</a></div></div></section>
+<section class="trust"><div class="wrap"><span>Clear written quotes</span><span>In-house tradespeople</span><span>Photo updates on every job</span><span>Annual contracts for homes and offices</span></div></section>
+<section class="block"><div class="wrap"><h2 class="serif">What we do</h2><div class="sgrid">${cards}</div></div></section>
+<section class="block alt"><div class="wrap"><h2 class="serif">Recent work</h2><div class="strip">${strip}</div><p><a class="btn ghost" href="projects/">See all projects</a></p></div></section>
+<section class="block"><div class="wrap"><h2 class="serif">How it works</h2><div class="steps"><div><b>1</b><h3>Tell us what you need</h3><p>Send photos on WhatsApp or fill in the form. We arrange a visit if the job needs one.</p></div><div><b>2</b><h3>Clear quote</h3><p>A written quote with the scope, price and timing, so there are no surprises.</p></div><div><b>3</b><h3>Done properly</h3><p>Our team does the work, keeps you updated, and checks it with you at the end.</p></div></div></div></section>
+<section class="block alt"><div class="wrap cols"><div class="prose"><h2 class="serif">About us</h2><p>Tregoning Maintenance is run by ${esc(C.legal)} from our office in Al Barsha. We look after homes and offices across Dubai with our own trained team and a proper process, so you always know what is happening with your job.</p><p><a href="services/">See all our services &rarr;</a> &nbsp; <a href="${C.googleReview}">Leave us a review</a></p></div>
+<div><h2 class="serif">Register for offers</h2><p>Seasonal offers and maintenance reminders, only if you want them.</p>${form('offers')}</div></div></section>`,
     jsonld: { '@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness', name: C.brand, legalName: C.legal, url: SITE_URL, telephone: C.phoneIntl, email: C.email, areaServed: 'Dubai',
       address: { '@type': 'PostalAddress', streetAddress: 'Office 7, Smartplace Business Center, The Iridium Building, Umm Suqeim Road', addressLocality: 'Al Barsha, Dubai', addressCountry: 'AE' }, sameAs: [C.facebook, C.instagram] } });
 }
