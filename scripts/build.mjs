@@ -21,7 +21,7 @@ const dateGB = (d) => (d ? new Date(d).toLocaleDateString('en-GB') : '');
 const paras = (b) => String(b ?? '').split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('\n');
 const WA = `https://wa.me/${C.whatsapp}`;
 
-const NAV = [['services/', 'Services'], ['projects/', 'Projects'], ['annual-maintenance-contracts/', 'Contracts'], ['moving-in-services/', 'Moving in'], ['blog/', 'Blog'], ['contact/', 'Contact']];
+const NAV = [['', 'Home'], ['services/', 'Maintenance'], ['moving-in-services/', 'Moving services'], ['projects/', 'Projects'], ['annual-maintenance-contracts/', 'AMC'], ['blog/', 'Blog'], ['contact/', 'Contact']];
 
 function shell({ depth, path: p, title, description, body, jsonld, noindex }) {
   const r = '../'.repeat(depth);
@@ -32,7 +32,7 @@ function shell({ depth, path: p, title, description, body, jsonld, noindex }) {
 <link rel="canonical" href="${SITE_URL}/${p}">${noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE_URL}/${p}">
 <link rel="icon" href="${r}assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${r}assets/site.css">${jsonld ? `\n<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@ function shell({ depth, path: p, title, description, body, jsonld, noindex }) {
   <a class="logo" href="${r || './'}" aria-label="${esc(C.brand)} home"><b>TREGONING</b><span>MAINTENANCE</span></a>
   <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav class="main" id="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="${r}${h}"${p === h ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
-  <div class="actions"><a class="btn wa" href="${WA}">WhatsApp</a><a class="btn ghost" href="tel:${C.phoneIntl}">${C.phone}</a></div>
+  <div class="actions"><a href="tel:${C.phoneIntl}">&#9990;&nbsp; ${C.phone}</a><a href="mailto:${C.email}">&#9993;&nbsp; ${C.email}</a></div>
 </div></header>
 <main id="main">
 ${body}
@@ -53,7 +53,6 @@ ${body}
  </div>
  <div class="legal">&copy; ${new Date().getFullYear()} ${esc(C.legal)}, trading as ${esc(C.brand)}. <a href="${r}privacy/">Privacy</a> &middot; <a href="${r}updates/">Updates</a> &middot; <a href="${C.googleReview}">Leave us a review</a></div>
 </div></footer>
-<a class="sticky-wa" href="${WA}" aria-label="Chat on WhatsApp">WhatsApp us</a>
 <script src="${r}assets/site.js"></script>
 </body></html>`;
 }
@@ -98,16 +97,17 @@ const projects = () => shell({ depth: 1, path: 'projects/', title: 'Our projects
 
 const SVC_IMG = { handyman: 'handyman', painting: 'exterior-8', 'home-improvement': 'tiling-work-2', 'interior-decoration': 'interior-7', 'annual-maintenance-contracts': 'kitchen-2', 'moving-in-services': 'interior-2' };
 function home() {
-  const cards = SERVICES.map((s) => `<a class="scard" href="${s.slug}/"><img src="assets/img/${SVC_IMG[s.slug]}.jpg" alt="" loading="lazy"><div><h3>${esc(s.name)}</h3><p>${esc(s.short)}</p><span>Learn more &rarr;</span></div></a>`).join('');
-  const strip = ['exterior-8', 'project-2', 'kitchen-3', 'tiling-work-8', 'project-9', 'interior-7'].map((f) => `<img src="assets/img/${f}.jpg" alt="" loading="lazy">`).join('');
   return shell({ depth: 0, path: '', title: 'Tregoning Maintenance | Property maintenance in Dubai', description: 'Reliable property maintenance, repairs, painting and renovation for homes and offices across Dubai. Annual maintenance contracts available.',
-    body: `<section class="hero2" style="background-image:linear-gradient(90deg,rgba(20,26,33,.82),rgba(20,26,33,.35)),url('assets/img/exterior-8.jpg')"><div class="wrap"><p class="eyebrow">Dubai property maintenance and renovation</p><h1>Looked after properly, from the first call to the final coat.</h1><p class="lead">Repairs, painting, tiling, joinery and full renovations for villas, apartments and offices. One trusted team, clear quotes, and work you can see.</p><div class="cta"><a class="btn light" href="contact/">Get a free quote</a><a class="btn wa" href="${WA}">WhatsApp us</a></div></div></section>
-<section class="trust"><div class="wrap"><span>Clear written quotes</span><span>In-house tradespeople</span><span>Photo updates on every job</span><span>Annual contracts for homes and offices</span></div></section>
-<section class="block"><div class="wrap"><h2 class="serif">What we do</h2><div class="sgrid">${cards}</div></div></section>
-<section class="block alt"><div class="wrap"><h2 class="serif">Recent work</h2><div class="strip">${strip}</div><p><a class="btn ghost" href="projects/">See all projects</a></p></div></section>
-<section class="block"><div class="wrap"><h2 class="serif">How it works</h2><div class="steps"><div><b>1</b><h3>Tell us what you need</h3><p>Send photos on WhatsApp or fill in the form. We arrange a visit if the job needs one.</p></div><div><b>2</b><h3>Clear quote</h3><p>A written quote with the scope, price and timing, so there are no surprises.</p></div><div><b>3</b><h3>Done properly</h3><p>Our team does the work, keeps you updated, and checks it with you at the end.</p></div></div></div></section>
-<section class="block alt"><div class="wrap cols"><div class="prose"><h2 class="serif">About us</h2><p>Tregoning Maintenance is run by ${esc(C.legal)} from our office in Al Barsha. We look after homes and offices across Dubai with our own trained team and a proper process, so you always know what is happening with your job.</p><p><a href="services/">See all our services &rarr;</a> &nbsp; <a href="${C.googleReview}">Leave us a review</a></p></div>
-<div><h2 class="serif">Register for offers</h2><p>Seasonal offers and maintenance reminders, only if you want them.</p>${form('offers')}</div></div></section>`,
+    body: `<section class="hero3" style="background-image:url('assets/img/exterior-8.jpg')"><div class="welcome"><h1>WELCOME TO</h1><a class="logo big" href="./" aria-label="Tregoning Maintenance"><b>TREGONING</b><span>MAINTENANCE</span></a></div></section>
+<section class="about"><div class="wrap narrow"><h2>ABOUT US</h2>
+<p>Tregoning Maintenance is a technical services renovation, decoration and maintenance company offering both large scale projects and essential everyday maintenance to both villas and apartments across Dubai.</p>
+<p>We offer a seamless and dynamic solution to the city's evolving need for property maintenance as well as its growing appetite for home renovations. Offering a full turnkey renovation, decoration and installation service our expertise include painting and electrical services, plumbing and water-heating services, handyman and carpentry services and tiling, masonry and ceiling works.</p>
+<p class="c"><a class="gbtn" href="${C.googleReview}">Customer Reviews</a></p>
+<h3 class="ethos">OUR ETHOS</h3>
+<p class="c">Launched to service the needs of existing Tregoning Property clients, the company works in Dubai, maintaining and enhancing villas and apartments for both tenants and home owners. We promise excellent service, customer care and competitive pricing across a wide range of home maintenance and decoration requirements.</p>
+<p class="c">Call <a href="tel:${C.phoneIntl}">${C.phone}</a> to discuss your project.</p></div></section>
+<section class="about alt"><div class="wrap narrow"><h2>OUR SERVICES</h2><div class="gal3">${SERVICES.map((sv) => `<a href="${sv.slug}/"><img src="assets/img/${SVC_IMG[sv.slug]}.jpg" alt="" loading="lazy"><span>${esc(sv.name)}</span></a>`).join('')}</div></div></section>
+<section class="about"><div class="wrap narrow"><h2>REGISTER FOR OFFERS</h2><p class="c">Join our list for seasonal offers and maintenance reminders.</p>${form('offers')}</div></section>`,
     jsonld: { '@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness', name: C.brand, legalName: C.legal, url: SITE_URL, telephone: C.phoneIntl, email: C.email, areaServed: 'Dubai',
       address: { '@type': 'PostalAddress', streetAddress: 'Office 7, Smartplace Business Center, The Iridium Building, Umm Suqeim Road', addressLocality: 'Al Barsha, Dubai', addressCountry: 'AE' }, sameAs: [C.facebook, C.instagram] } });
 }
