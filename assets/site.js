@@ -14,7 +14,7 @@
           if (j.ok) { out.className = 'msg ok'; out.textContent = 'Thank you. We have your message and will be in touch shortly.'; form.reset(); }
           else { out.className = 'msg err'; out.textContent = j.error || 'Sorry, something went wrong. Please call us on 058 585 1190.'; }
         })
-        .catch(function () { out.className = 'msg err'; out.textContent = 'Sorry, that did not go through. Please call or WhatsApp us on 058 585 1190.'; })
+        .catch(function () { out.className = 'msg err'; out.textContent = 'Sorry, that did not go through. Please call us on 058 585 1190.'; })
         .then(function () { button.disabled = false; });
     });
   });

@@ -50,7 +50,7 @@ ${body}
  <div class="fg">
   <div><h4>${esc(C.brand)}</h4><p>Property maintenance, repairs and renovation for homes and offices across Dubai.</p></div>
   <div><h4>Services</h4><ul>${SERVICES.map((s) => `<li><a href="${r}${s.slug}/">${esc(s.name)}</a></li>`).join('')}</ul></div>
-  <div><h4>Contact</h4><ul><li><a href="tel:${C.phoneIntl}">${C.phone}</a></li><li><a href="${WA}">WhatsApp us</a></li><li><a href="mailto:${C.email}">${C.email}</a></li><li>${C.address.map(esc).join('<br>')}</li><li><a href="${C.facebook}">Facebook</a> &middot; <a href="${C.instagram}">Instagram</a></li></ul></div>
+  <div><h4>Contact</h4><ul><li><a href="tel:${C.phoneIntl}">${C.phone}</a></li><li><a href="mailto:${C.email}">${C.email}</a></li><li>${C.address.map(esc).join('<br>')}</li><li><a href="${C.facebook}">Facebook</a> &middot; <a href="${C.instagram}">Instagram</a></li></ul></div>
  </div>
  <div class="legal">&copy; ${new Date().getFullYear()} ${esc(C.legal)}, trading as ${esc(C.brand)}. <a href="${r}privacy/">Privacy</a> &middot; <a href="${r}updates/">Updates</a> &middot; <a href="${C.googleReview}">Leave us a review</a></div>
 </div></footer>
@@ -60,11 +60,11 @@ ${body}
 
 const form = (kind, extra = '') => `<form class="f" data-enquiry="${esc(ENQUIRY_URL)}" data-kind="${kind}" novalidate>
  <label>Your name<input name="name" required autocomplete="name"></label>
- <label>Mobile or WhatsApp number<input name="phone" type="tel" required autocomplete="tel"></label>
+ <label>Mobile number<input name="phone" type="tel" required autocomplete="tel"></label>
  <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
  ${extra}
  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
- <label class="check"><input type="checkbox" name="offers_ok"> <span>I am happy to receive occasional offers and reminders from ${esc(C.brand)} on WhatsApp. I can opt out at any time.</span></label>
+ <label class="check"><input type="checkbox" name="offers_ok"> <span>I am happy to receive occasional offers and reminders from ${esc(C.brand)} by phone or message. I can opt out at any time.</span></label>
  <button class="btn" type="submit">${kind === 'offers' ? 'Register for offers' : 'Send enquiry'}</button>
  <div class="msg" role="status" aria-live="polite"></div></form>`;
 
@@ -74,7 +74,7 @@ const MSG = `<label>Address or area<input name="area" autocomplete="street-addre
 function contentPage(slug, pg, depth = 1) {
   const secs = pg.sections.map((s) => `<section class="block${s.alt ? ' alt' : ''}"><div class="wrap prose"><h2>${esc(s.h)}</h2>${(s.p || []).map((t) => `<p>${esc(t)}</p>`).join('')}${s.list ? `<ul>${s.list.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${s.link ? `<p><a href="../${s.link[0]}/">${esc(s.link[1])} &rarr;</a></p>` : ''}</div></section>`).join('\n');
   return shell({ depth, path: `${slug}/`, title: pg.title, description: pg.description,
-    body: `<div class="page-head"><div class="wrap"><h1>${esc(pg.h1)}</h1><p class="lead">${esc(pg.lead)}</p><div class="cta"><a class="btn" href="../contact/">Get a free quote</a><a class="btn wa" href="${WA}">WhatsApp us</a></div>${HERO[slug] ? `<img class="hero-img" src="../assets/img/${HERO[slug]}.jpg" alt="" loading="lazy">` : ''}</div></div>\n${slug === 'annual-maintenance-contracts' ? amc() : ''}${slug === 'handyman' ? trades() : ''}${secs}`,
+    body: `<div class="page-head"><div class="wrap"><h1>${esc(pg.h1)}</h1><p class="lead">${esc(pg.lead)}</p><div class="cta"><a class="btn" href="../contact/">Get a free quote</a></div>${HERO[slug] ? `<img class="hero-img" src="../assets/img/${HERO[slug]}.jpg" alt="" loading="lazy">` : ''}</div></div>\n${slug === 'annual-maintenance-contracts' ? amc() : ''}${slug === 'handyman' ? trades() : ''}${secs}`,
     jsonld: { '@context': 'https://schema.org', '@type': 'Service', name: pg.h1, provider: { '@type': 'HomeAndConstructionBusiness', name: C.brand }, areaServed: 'Dubai' } });
 }
 
@@ -115,7 +115,7 @@ function home() {
 
 const contact = () => shell({ depth: 1, path: 'contact/', title: 'Get a free quote', description: 'Tell us what you need done and we will come back with a clear quote. Dubai property maintenance, painting and renovation.',
   body: `<div class="page-head"><div class="wrap"><h1>Get a free quote</h1><p class="lead">Tell us what you need and we will come back to you shortly.</p></div></div>
-<section class="block"><div class="wrap cols"><div>${form('enquiry', MSG)}</div><div class="prose"><h2>Prefer to talk?</h2><p><a class="btn wa" href="${WA}">WhatsApp ${C.phone}</a></p><p>Call <a href="tel:${C.phoneIntl}">${C.phone}</a><br>Email <a href="mailto:${C.email}">${C.email}</a></p><h3>Visit us</h3><p>${C.address.map(esc).join('<br>')}</p></div></div></section>`,
+<section class="block"><div class="wrap cols"><div>${form('enquiry', MSG)}</div><div class="prose"><h2>Prefer to talk?</h2><p>Call <a href="tel:${C.phoneIntl}">${C.phone}</a><br>Email <a href="mailto:${C.email}">${C.email}</a></p><h3>Visit us</h3><p>${C.address.map(esc).join('<br>')}</p></div></div></section>`,
   jsonld: null });
 
 const privacy = () => shell({ depth: 1, path: 'privacy/', title: 'Privacy', description: 'How Tregoning Maintenance handles your personal information.',
