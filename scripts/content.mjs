@@ -1,7 +1,7 @@
 // All the words on the public site live here, so they can be edited in one place.
 export const COMPANY = {
   brand: 'Tregoning Maintenance',
-  legal: 'Tregoning Property LLC',
+  legal: 'Tregoning Technical Services LLC',
   phone: '058 585 1190', phoneIntl: '+971585851190', whatsapp: '971585851190',
   email: 'fixit@tregoningmaintenance.com',
   address: ['Office 7, Smartplace Business Center, Suite 222-228', 'The Iridium Building, Umm Suqeim Road', 'Al Barsha, Dubai, UAE'],

@@ -7,6 +7,11 @@ import pg from 'pg';
 import { mkdir, writeFile, cp, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { COMPANY as C, SERVICES, PAGES } from './content.mjs';
+import { readFileSync } from 'node:fs';
+const PROJECT_ALTS = JSON.parse(readFileSync(new URL('./project-alts.json', import.meta.url)));
+const ALTS2 = JSON.parse(readFileSync(new URL('./project-alts2.json', import.meta.url)));
+const HERO = { handyman: 'handyman', painting: 'painting', 'home-improvement': 'bathrooms', 'interior-decoration': 'carpentry', 'annual-maintenance-contracts': 'aircon', 'moving-in-services': 'bathroom-project', services: 'handyman' };
+const TRADES = [['Plumbing','plumbing'],['Electrical','electrical'],['Carpentry','carpentry'],['Air conditioning','aircon'],['Tiling','tiling'],['Masonry','masonry'],['Painting','painting'],['Bathrooms','bathrooms']];
 
 const OUT = path.resolve('dist');
 const SITE_URL = (process.env.SITE_URL || C.site).replace(/\/$/, '');
@@ -16,7 +21,7 @@ const dateGB = (d) => (d ? new Date(d).toLocaleDateString('en-GB') : '');
 const paras = (b) => String(b ?? '').split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('\n');
 const WA = `https://wa.me/${C.whatsapp}`;
 
-const NAV = [['services/', 'Services'], ['annual-maintenance-contracts/', 'Contracts'], ['moving-in-services/', 'Moving in'], ['blog/', 'Blog'], ['contact/', 'Contact']];
+const NAV = [['services/', 'Services'], ['projects/', 'Projects'], ['annual-maintenance-contracts/', 'Contracts'], ['moving-in-services/', 'Moving in'], ['blog/', 'Blog'], ['contact/', 'Contact']];
 
 function shell({ depth, path: p, title, description, body, jsonld, noindex }) {
   const r = '../'.repeat(depth);
@@ -68,9 +73,27 @@ const MSG = `<label>Address or area<input name="area" autocomplete="street-addre
 function contentPage(slug, pg, depth = 1) {
   const secs = pg.sections.map((s) => `<section class="block${s.alt ? ' alt' : ''}"><div class="wrap prose"><h2>${esc(s.h)}</h2>${(s.p || []).map((t) => `<p>${esc(t)}</p>`).join('')}${s.list ? `<ul>${s.list.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${s.link ? `<p><a href="../${s.link[0]}/">${esc(s.link[1])} &rarr;</a></p>` : ''}</div></section>`).join('\n');
   return shell({ depth, path: `${slug}/`, title: pg.title, description: pg.description,
-    body: `<div class="page-head"><div class="wrap"><h1>${esc(pg.h1)}</h1><p class="lead">${esc(pg.lead)}</p><div class="cta"><a class="btn" href="../contact/">Get a free quote</a><a class="btn wa" href="${WA}">WhatsApp us</a></div></div></div>\n${secs}`,
+    body: `<div class="page-head"><div class="wrap"><h1>${esc(pg.h1)}</h1><p class="lead">${esc(pg.lead)}</p><div class="cta"><a class="btn" href="../contact/">Get a free quote</a><a class="btn wa" href="${WA}">WhatsApp us</a></div>${HERO[slug] ? `<img class="hero-img" src="../assets/img/${HERO[slug]}.jpg" alt="" loading="lazy">` : ''}</div></div>\n${slug === 'annual-maintenance-contracts' ? amc() : ''}${slug === 'handyman' ? trades() : ''}${secs}`,
     jsonld: { '@context': 'https://schema.org', '@type': 'Service', name: pg.h1, provider: { '@type': 'HomeAndConstructionBusiness', name: C.brand }, areaServed: 'Dubai' } });
 }
+
+const trades = () => `<section class="block alt"><div class="wrap"><h2>Our trades</h2><div class="gal">${TRADES.map(([t, f]) => `<figure><img src="../assets/img/${f}.jpg" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('')}</div></div></section>`;
+const dl = (f, t) => `<a class="btn ghost" href="../assets/downloads/${f}" download>${t} (PDF)</a>`;
+const tbl = (head, rows) => `<div class="tw"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function amc() {
+  return `<section class="block"><div class="wrap"><h2>Tregoning HomeCare</h2><p class="lead2">Annual cover for your home: an initial health check, AC servicing, plumbing and electrical inspections, call-outs and materials up to AED 50 included.</p>
+<div class="grid"><div class="card"><h3>Essential</h3><ul><li>Initial home health check</li><li>1 AC service a year</li><li>Plumbing and electrical inspection</li><li>Water tank cleaning (villas)</li><li>4 call-outs a year</li></ul></div><div class="card"><h3>Plus</h3><ul><li>Everything in Essential</li><li>2 AC services a year</li><li>Roof inspection</li><li>12 call-outs a year</li><li>Priority response and a dedicated contact</li></ul></div></div>
+<h3 class="sp">Annual price, AED (excluding VAT)</h3>${tbl(['Home', 'Essential', 'Plus'], [['Studio', '2,550', '3,000'], ['1 bedroom apartment', '2,805', '3,300'], ['2 bedroom apartment', '3,400', '4,000'], ['3 bedroom apartment', '4,420', '5,200'], ['4 bedroom apartment', '6,375', '7,500'], ['2 bedroom villa (about 3 AC)', '3,570', '4,200'], ['3 bedroom villa (about 4 AC)', '4,675', '5,500'], ['4 bedroom villa (about 6 AC)', '5,525', '6,500'], ['5 bedroom villa (about 8 AC)', '7,015', '8,250'], ['6+ bedroom villa', 'Contact us', 'Contact us']])}
+<p class="note">Standard AC servicing covers filters, coils and drain lines. Refrigerant, replacement parts and major repairs are excluded. Normal hours are Monday to Saturday, 8:30am to 5:00pm; HomeCare is not a 24-hour emergency service.</p>
+<div class="cta">${dl('Tregoning-HomeCare-Brochure.pdf', 'Brochure')}${dl('Tregoning-HomeCare-Membership-Guide.pdf', 'Membership guide')}${dl('Tregoning-HomeCare-Price-List.pdf', 'Price list')}${dl('Tregoning-HomeCare-Registration-Form.pdf', 'Registration form')}</div></div></section>
+<section class="block alt"><div class="wrap"><h2>Tregoning OfficeCare</h2><p class="lead2">Planned maintenance for your workplace, with an initial condition survey and asset register, preventative visits and call-outs.</p>
+${tbl(['Service', 'Essential', 'Plus', 'Premium'], [['Preventative maintenance visits', '2 / year', '4 / year', '6 / year'], ['AC inspection and cleaning', '2 / year', '4 / year', '6 / year'], ['Electrical inspection', '1 / year', '2 / year', '4 / year'], ['Plumbing and pantry inspection', '1 / year', '2 / year', '4 / year'], ['Call-outs', '6 / year', '12 / year', '24 / year'], ['Labour per visit', 'Up to 1 hr', 'Up to 2 hrs', 'Up to 3 hrs'], ['Response target', 'Next working day', 'Within 4 working hrs', 'Within 2 working hrs'], ['Named contact and annual report', '-', 'Included', 'Included']])}
+<h3 class="sp">Annual price, AED (excluding VAT)</h3>${tbl(['Office size', 'Essential', 'Plus', 'Premium'], [['Up to 1,000 sq ft', '4,950', '9,950', '14,950'], ['1,001 to 2,500 sq ft', '7,950', '16,950', '24,950'], ['2,501 to 5,000 sq ft', '12,950', '25,950', 'From 39,950'], ['Over 5,000 sq ft', 'Survey required', 'Survey required', 'Survey required']])}
+<p class="note">Prices are subject to an initial site survey. Server rooms, retail or food preparation, 24-hour operations and specialist assets need a tailored quote. Parts and materials are charged separately after approval.</p>
+<div class="cta">${dl('Tregoning-OfficeCare-Brochure.pdf', 'Brochure')}${dl('Tregoning-OfficeCare-Membership-Guide.pdf', 'Membership guide')}${dl('Tregoning-OfficeCare-Price-List.pdf', 'Price list')}${dl('Tregoning-OfficeCare-Registration-Form.pdf', 'Registration form')}</div></div></section>`;
+}
+const projects = () => shell({ depth: 1, path: 'projects/', title: 'Our projects', description: 'Recent outdoor, terrace, decking, painting and renovation projects completed by Tregoning Maintenance across Dubai.',
+  body: `<div class="page-head"><div class="wrap"><h1>Our projects</h1><p class="lead">A selection of recent work: terraces, decking, gazebos, gates, painting and tiling across Dubai villas and apartments.</p></div></div><section class="block"><div class="wrap">${[['Terraces, decking and outdoor', 'project', PROJECT_ALTS], ['Kitchens', 'kitchen', ALTS2.kitchen], ['Interiors, painting and lighting', 'interior', ALTS2.interior]].map(([h, pre, al]) => `<h2 class="sp">${h}</h2><div class="gal big">${al.map((a, i) => `<figure><img src="../assets/img/${pre}-${i + 1}.jpg" alt="${esc(a)}" loading="lazy"></figure>`).join('')}</div>`).join('')}<p class="note">More on <a href="${C.instagram}">Instagram</a>.</p><div class="cta"><a class="btn" href="../contact/">Get a free quote</a></div></div></section>` });
 
 function home() {
   const cards = SERVICES.map((s) => `<div class="card"><h3>${esc(s.name)}</h3><p>${esc(s.short)}</p><a class="more" href="${s.slug}/">Learn more &rarr;</a></div>`).join('');
@@ -126,7 +149,7 @@ async function main() {
   const urls = [''];
   await put('', home());
   for (const [slug, pg] of Object.entries(PAGES)) { await put(slug, contentPage(slug, pg)); urls.push(`${slug}/`); }
-  await put('contact', contact()); await put('privacy', privacy()); await put('blog', blogIndex(posts)); await put('updates', updates(micro));
+  await put('contact', contact()); await put('projects', projects()); urls.push('projects/'); await put('privacy', privacy()); await put('blog', blogIndex(posts)); await put('updates', updates(micro));
   urls.push('contact/', 'privacy/', 'blog/', 'updates/');
   for (const p of posts) { await put(`blog/${p.slug}`, blogPost(p)); urls.push(`blog/${encodeURIComponent(p.slug)}/`); }
   // Old Wix addresses -> new pages (static redirects, keeps search ranking and bookmarks).
