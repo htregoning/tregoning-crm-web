@@ -10,6 +10,7 @@ import { COMPANY as C, SERVICES, PAGES } from './content.mjs';
 import { readFileSync } from 'node:fs';
 const PROJECT_ALTS = JSON.parse(readFileSync(new URL('./project-alts.json', import.meta.url)));
 const ALTS2 = JSON.parse(readFileSync(new URL('./project-alts2.json', import.meta.url)));
+const BUILD = Date.now().toString(36);
 const HERO = { handyman: 'handyman', painting: 'painting', 'home-improvement': 'bathrooms', 'interior-decoration': 'carpentry', 'annual-maintenance-contracts': 'kitchen-2', 'moving-in-services': 'bathroom-project', services: 'handyman' };
 const TRADES = [['Plumbing','plumbing'],['Electrical','electrical'],['Carpentry','carpentry'],['Air conditioning','aircon'],['Tiling','tiling'],['Masonry','masonry'],['Painting','painting'],['Bathrooms','bathrooms']];
 
@@ -33,7 +34,7 @@ function shell({ depth, path: p, title, description, body, jsonld, noindex }) {
 <meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE_URL}/${p}">
 <link rel="icon" href="${r}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${r}assets/site.css">${jsonld ? `\n<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
+<link rel="stylesheet" href="${r}assets/site.css?v=${BUILD}">${jsonld ? `\n<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="bar">
@@ -53,7 +54,7 @@ ${body}
  </div>
  <div class="legal">&copy; ${new Date().getFullYear()} ${esc(C.legal)}, trading as ${esc(C.brand)}. <a href="${r}privacy/">Privacy</a> &middot; <a href="${r}updates/">Updates</a> &middot; <a href="${C.googleReview}">Leave us a review</a></div>
 </div></footer>
-<script src="${r}assets/site.js"></script>
+<script src="${r}assets/site.js?v=${BUILD}"></script>
 </body></html>`;
 }
 
