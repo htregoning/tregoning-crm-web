@@ -1,0 +1,11 @@
+html,body{margin:0;padding:0;background:#fff}
+body{font-family:'Raleway',sans-serif;color:#1c1c1c;overflow-x:hidden}
+.pg{position:relative;width:100%;min-width:980px;overflow:hidden}
+.e{position:absolute;box-sizing:border-box;margin:0}
+.t{white-space:normal}.t a{color:inherit}
+.e img{max-width:none}
+a{color:inherit}
+.f{outline:0}
+button.f{cursor:pointer}
+input.f::placeholder,textarea.f::placeholder{color:#605e5e}
+.wmsg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323232;color:#fff;padding:12px 20px;border-radius:6px;font-size:15px;z-index:9}

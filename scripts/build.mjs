@@ -7,7 +7,8 @@ import pg from 'pg';
 import { mkdir, writeFile, cp, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { COMPANY as C, SERVICES, PAGES } from './content.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { renderClone, SLUGS } from './clone.mjs';
 const PROJECT_ALTS = JSON.parse(readFileSync(new URL('./project-alts.json', import.meta.url)));
 const ALTS2 = JSON.parse(readFileSync(new URL('./project-alts2.json', import.meta.url)));
 const BUILD = Date.now().toString(36);
@@ -164,6 +165,15 @@ async function main() {
   for (const [from, to] of Object.entries(redirects)) {
     const t = `${SITE_URL}/${to ? to + '/' : ''}`;
     await put(from, `<!doctype html><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${t}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${t}"><a href="${t}">This page has moved</a>`);
+  }
+  // Exact copies of the previous site's pages (override anything above at the same address).
+  const wixDir = new URL('./wix/', import.meta.url);
+  for (const f of readdirSync(wixDir).filter((n) => n.endsWith('.json'))) {
+    const name = f.replace(/\.json$/, ''); const slug = SLUGS[name]; if (slug === undefined) continue;
+    const up = slug ? '../' : '';
+    const r = renderClone(new URL(f, wixDir).pathname, { up, enquiryUrl: ENQUIRY_URL });
+    await put(slug, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${r.title}</title><link rel="icon" href="${up}assets/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@200&family=Raleway:wght@400;600;700&display=swap"><link rel="stylesheet" href="${up}assets/clone.css?v=${BUILD}"></head><body>${r.body}<script src="${up}assets/clone.js?v=${BUILD}"></script></body></html>`);
+    if (slug && !urls.includes(slug + '/')) urls.push(slug + '/');
   }
   await cp('assets', path.join(OUT, 'assets'), { recursive: true });
   await writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE_URL}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
