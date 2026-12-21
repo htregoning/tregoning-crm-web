@@ -4,8 +4,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { renderMobile } from './mobile.mjs';
 
-const FONT = { raleway: "'Raleway',sans-serif", 'raleway-v2': "'Raleway',sans-serif", 'raleway-semibold': "'Raleway',sans-serif", 'poppins-extralight': "'Poppins',sans-serif" };
-const fam = (f) => FONT[f] || `'${f}',sans-serif`;
+// One typeface for the whole site: Raleway.
+const fam = () => "'Raleway',sans-serif";
 const WEIGHT = (f, w) => (f === 'raleway-semibold' ? 600 : f === 'poppins-extralight' ? 200 : w);
 const SITE_HOSTS = /^https?:\/\/(www\.)?tregoningmaintenance\.com/i;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -38,6 +38,14 @@ export function renderClone(file, { up, enquiryUrl, dir }) {
   if (!cap.els.some((e) => e.k === 'svg' && e.y < 60 && e.x > 650 && e.x < 760)) cap.els.splice(Math.min(3, cap.els.length), 0, PHONE);
   // The old portal links are retired; the footer carries the trade licence number.
   cap.els = cap.els.filter((e) => !(e.k === 'text' && e.y < 160 && /^(Customer|Engineer|Holiday Home|AMC) Portal$/.test(String(e.html).replace(/<[^>]*>/g, '').trim())));
+  const plain = (e) => String(e.html || '').replace(/<[^>]*>/g, '').trim();
+  for (const e of cap.els) {
+    if (e.k !== 'text') continue;
+    // Home page: the "Our Ethos" part reads like normal text, left-aligned.
+    if (/home\.json$/.test(file) && e.y >= 1150 && e.y <= 1420) { e.s.ta = 'left'; e.html = e.html.replace(/text-align:\s*center;?/g, ''); }
+    // The sign-up line is too large; make it a modest heading.
+    if (/^Please register to receive/.test(plain(e))) { e.s.fs = '20px'; e.html = e.html.replace(/font-size:\s*[\d.]+px/g, 'font-size:20px'); }
+  }
   for (const e of cap.els) {
     if (e.k === 'text' && /2026 by Tregoning Maintenance/.test(e.html)) {
       e.html = e.html.replace(/by Tregoning Maintenance\./, 'by Tregoning Maintenance. &nbsp;|&nbsp; Trade Licence No. 926541');
