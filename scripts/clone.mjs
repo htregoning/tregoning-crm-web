@@ -5,6 +5,7 @@ import path from 'node:path';
 import { renderMobile } from './mobile.mjs';
 
 // One typeface for the whole site: Raleway.
+const plainText = (e) => String(e.html || '').replace(/<[^>]*>/g, '').trim();
 const fam = () => "'Raleway',sans-serif";
 const WEIGHT = (f, w) => (f === 'raleway-semibold' ? 600 : f === 'poppins-extralight' ? 200 : w);
 const SITE_HOSTS = /^https?:\/\/(www\.)?tregoningmaintenance\.com/i;
@@ -38,6 +39,14 @@ export function renderClone(file, { up, enquiryUrl, dir }) {
   if (!cap.els.some((e) => e.k === 'svg' && e.y < 60 && e.x > 650 && e.x < 760)) cap.els.splice(Math.min(3, cap.els.length), 0, PHONE);
   // The old portal links are retired; the footer carries the trade licence number.
   cap.els = cap.els.filter((e) => !(e.k === 'text' && e.y < 160 && /^(Customer|Engineer|Holiday Home|AMC) Portal$/.test(String(e.html).replace(/<[^>]*>/g, '').trim())));
+  cap.els = cap.els.filter((e) => !(e.k === 'text' && e.y < 100 && plainText(e) === 'CUSTOMERS PORTAL'));
+  const DD = [['amc/', 'Annual Maintenance Contracts'], ['about-5/', 'Handyman'], ['about-4/', 'Painting'], ['about-2/', 'Home Improvement'], ['about-1/', 'Moving Services'], ['s-projects-side-by-side/', 'Interior Decoration'], ['projects-7/', 'Portfolio'], ['single-project/', 'Reviews'], ['get-a-quote/', 'Connect with Us']];
+  for (const e of cap.els) {
+    if (e.k === 'text' && e.y < 100 && plainText(e) === 'More') {
+      e.x = 430; e.cls = 'hasdd';
+      e.html = 'More<div class="dd">' + DD.map(([h, t]) => `<a href="${up + h}">${t}</a>`).join('') + '</div>';
+    }
+  }
   const plain = (e) => String(e.html || '').replace(/<[^>]*>/g, '').trim();
   for (const e of cap.els) {
     if (e.k !== 'text') continue;
@@ -77,7 +86,7 @@ export function renderClone(file, { up, enquiryUrl, dir }) {
       const st = `font-family:${fam(s.ff)};font-size:${s.fs};font-weight:${WEIGHT(s.ff, s.fw)};font-style:${s.fi};color:${s.c};letter-spacing:${s.ls};line-height:${s.lh};text-align:${s.ta};text-transform:${s.tt};text-decoration:${s.td}`;
       let html = fixLinks(e.html, up).replace(/font-family:([^;"]+)/g, (m, f) => { const k = f.trim().replace(/["']/g, ''); return 'font-family:' + fam(k); });
       html = html.replace(/font-weight:(\d+)([^"]*?)font-family:'Raleway',sans-serif/g, (m) => m);
-      out.push(`<div class="e t" style="${pos(e)};top:${e.y}px;min-height:${e.h}px;${e.nowrap ? 'white-space:nowrap;' : ''}${st}">${html}</div>`);
+      out.push(`<div class="e t${e.cls ? ' ' + e.cls : ''}" style="${pos(e)};top:${e.y}px;min-height:${e.h}px;${e.nowrap ? 'white-space:nowrap;' : ''}${st}">${html}</div>`);
     } else if (e.k === 'input') {
       form = true;
       const common = `class="e f" form="wf" style="${pos(e)};${top};background:${e.bg};border:${e.bd};border-radius:${e.br};font-family:${fam(e.s.ff)};font-size:${e.s.fs};color:${e.s.c}"`;

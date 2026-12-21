@@ -140,7 +140,15 @@ function updates(micro) {
 }
 
 async function fetchData() {
-  if (!process.env.DATABASE_URL) { console.warn('DATABASE_URL not set - building without blog posts.'); return { posts: [], micro: [] }; }
+  if (!process.env.DATABASE_URL) {
+    // No database secret needed: the CRM publishes the already-public posts as a feed.
+    try {
+      const r = await fetch(process.env.FEED_URL || 'https://crm.tregoningmaintenance.com/api/site-feed');
+      if (!r.ok) throw new Error('feed status ' + r.status);
+      const j = await r.json();
+      return { posts: j.posts || [], micro: j.micro || [] };
+    } catch (e) { console.warn('Blog feed unavailable - building without posts:', e.message); return { posts: [], micro: [] }; }
+  }
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
   try {
