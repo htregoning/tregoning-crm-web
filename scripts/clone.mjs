@@ -2,6 +2,7 @@
 // Captured data: scripts/wix/<page>.json (elements with coordinates in a 980px stage); images in assets/img/wix/.
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { renderMobile } from './mobile.mjs';
 
 const FONT = { raleway: "'Raleway',sans-serif", 'raleway-v2': "'Raleway',sans-serif", 'raleway-semibold': "'Raleway',sans-serif", 'poppins-extralight': "'Poppins',sans-serif" };
 const fam = (f) => FONT[f] || `'${f}',sans-serif`;
@@ -80,6 +81,8 @@ export function renderClone(file, { up, enquiryUrl, dir }) {
     }
   }
   const formTag = form ? `<form id="wf" data-enquiry="${esc(enquiryUrl)}" data-kind="offers" novalidate></form><input form="wf" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">` : '';
-  return { title: cap.title, body: `<div class="pg" style="height:${cap.H}px">${out.join('\n')}${formTag}</div><div id="wmsg" class="wmsg" hidden></div>` };
+  const NAV = [['', 'Home'], ['our-services/', 'Maintenance'], ['about-1/', 'Moving Services'], ['amc/', 'Annual Maintenance Contracts'], ['about-5/', 'Handyman'], ['about-4/', 'Painting'], ['about-2/', 'Home Improvement'], ['s-projects-side-by-side/', 'Interior Decoration'], ['projects-7/', 'Portfolio'], ['single-project/', 'Reviews'], ['get-a-quote/', 'Connect with Us']].map(([h, t]) => [up + h || './', t]);
+  const mobile = renderMobile(cap, { up, fam, WEIGHT, btnColor, href, fixLinks, nav: NAV, hasForm: form });
+  return { title: cap.title, body: `<div class="pg" style="height:${cap.H}px">${out.join('\n')}${formTag}</div>${mobile}<div id="wmsg" class="wmsg" hidden></div>` };
 }
 export const hasCapture = (name, base) => existsSync(path.join(base, name + '.json'));
