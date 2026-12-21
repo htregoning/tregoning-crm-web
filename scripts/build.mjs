@@ -179,7 +179,7 @@ async function main() {
   for (const f of readdirSync(wixDir).filter((n) => n.endsWith('.json'))) {
     const name = f.replace(/\.json$/, ''); const slug = SLUGS[name]; if (slug === undefined) continue;
     const up = slug ? '../' : '';
-    const r = renderClone(new URL(f, wixDir).pathname, { up, enquiryUrl: ENQUIRY_URL });
+    const r = renderClone(new URL(f, wixDir).pathname, { up, enquiryUrl: ENQUIRY_URL, blog: posts.length > 0 });
     await put(slug, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${r.title}</title><link rel="icon" href="${up}assets/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@200;400;600;700&display=swap"><link rel="stylesheet" href="${up}assets/clone.css?v=${BUILD}"></head><body>${r.body}<script src="${up}assets/clone.js?v=${BUILD}"></script></body></html>`);
     if (slug && !urls.includes(slug + '/')) urls.push(slug + '/');
   }

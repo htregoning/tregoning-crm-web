@@ -32,7 +32,7 @@ const btnColor = (e) => (lum(e.bg) < 0.6 && !/0, 0, 0, 0\)/.test(e.bg) ? '#fff' 
 // The header phone icon is drawn by Wix in a way the capture misses; add it back.
 const PHONE = { k: 'svg', x: 701.5, y: 22, w: 39, h: 36, href: 'tel:+971585851190', html: '<svg preserveAspectRatio="xMidYMid meet" viewBox="10 10.5 180 179" xmlns="http://www.w3.org/2000/svg" role="presentation" aria-hidden="true"><g><path d="M38.485 10.5S15.182 32.526 10.953 51.417s6.568 33.755 13.766 40.917c7.198 7.163 96.362 95.534 96.362 95.534s18.625 3.671 34.46 0C171.375 184.198 190 160.56 190 160.56l-41.298-40.917-20.694 13.609-61.991-54.616L86.71 58.133 38.485 10.5z" fill="#000"></path></g></svg>' };
 
-export function renderClone(file, { up, enquiryUrl, dir }) {
+export function renderClone(file, { up, enquiryUrl, dir, blog }) {
   const cap = JSON.parse(readFileSync(file, 'utf8'));
   const out = [];
   let form = false;
@@ -41,6 +41,7 @@ export function renderClone(file, { up, enquiryUrl, dir }) {
   cap.els = cap.els.filter((e) => !(e.k === 'text' && e.y < 160 && /^(Customer|Engineer|Holiday Home|AMC) Portal$/.test(String(e.html).replace(/<[^>]*>/g, '').trim())));
   cap.els = cap.els.filter((e) => !(e.k === 'text' && e.y < 100 && plainText(e) === 'CUSTOMERS PORTAL'));
   const DD = [['amc/', 'Annual Maintenance Contracts'], ['about-5/', 'Handyman'], ['about-4/', 'Painting'], ['about-2/', 'Home Improvement'], ['about-1/', 'Moving Services'], ['s-projects-side-by-side/', 'Interior Decoration'], ['projects-7/', 'Portfolio'], ['single-project/', 'Reviews'], ['get-a-quote/', 'Connect with Us']];
+  if (blog) DD.splice(DD.length - 1, 0, ['blog/', 'Blog']);
   for (const e of cap.els) {
     if (e.k === 'text' && e.y < 100 && plainText(e) === 'More') {
       e.x = 430; e.cls = 'hasdd';
@@ -99,6 +100,7 @@ export function renderClone(file, { up, enquiryUrl, dir }) {
   }
   const formTag = form ? `<form id="wf" data-enquiry="${esc(enquiryUrl)}" data-kind="offers" novalidate></form><input form="wf" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">` : '';
   const NAV = [['', 'Home'], ['our-services/', 'Maintenance'], ['about-1/', 'Moving Services'], ['amc/', 'Annual Maintenance Contracts'], ['about-5/', 'Handyman'], ['about-4/', 'Painting'], ['about-2/', 'Home Improvement'], ['s-projects-side-by-side/', 'Interior Decoration'], ['projects-7/', 'Portfolio'], ['single-project/', 'Reviews'], ['get-a-quote/', 'Connect with Us']].map(([h, t]) => [up + h || './', t]);
+  if (blog) NAV.splice(NAV.length - 1, 0, [up + 'blog/', 'Blog']);
   const mobile = renderMobile(cap, { up, fam, WEIGHT, btnColor, href, fixLinks, nav: NAV, hasForm: form });
   return { title: cap.title, body: `<div class="pg" style="height:${cap.H}px">${out.join('\n')}${formTag}</div>${mobile}<div id="wmsg" class="wmsg" hidden></div>` };
 }
